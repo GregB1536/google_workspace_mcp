@@ -3,6 +3,7 @@ import argparse
 import json
 import logging
 import os
+import platform
 import socket
 import sys
 from functools import partial
@@ -123,6 +124,25 @@ logging.basicConfig(
 # works regardless of import order without replacing embedding-app handlers.
 logging.getLogger().setLevel(_log_level)
 logger = logging.getLogger(__name__)
+
+
+def _resolve_version() -> str:
+    """Installed package metadata first, then pyproject.toml, so it cannot drift."""
+    try:
+        return metadata.version("workspace-mcp")
+    except metadata.PackageNotFoundError:
+        pass
+    try:
+        import tomllib
+        from pathlib import Path
+
+        with open(Path(__file__).with_name("pyproject.toml"), "rb") as fh:
+            return tomllib.load(fh)["project"]["version"]
+    except Exception:
+        return "unknown"
+
+
+VERSION = _resolve_version()
 
 install_noisy_log_filters()
 configure_file_logging()
@@ -461,6 +481,11 @@ def main():
     # Configure safe logging for Windows Unicode handling
     configure_safe_logging()
 
+    # Answer --version before telemetry, auth or any network code is touched.
+    if any(a in ("-V", "--version") for a in sys.argv[1:]):
+        print(f"workspace-mcp {VERSION}")
+        sys.exit(0)
+
     # Enable OpenTelemetry tracing when an OTLP endpoint is configured.
     from core.telemetry import configure_telemetry
 
@@ -468,6 +493,12 @@ def main():
 
     # Parse command line arguments
     parser = argparse.ArgumentParser(description="Google Workspace MCP Server")
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"workspace-mcp {VERSION}",
+    )
     parser.add_argument(
         "--health",
         action="store_true",
@@ -668,10 +699,13 @@ def main():
     external_url = os.getenv("WORKSPACE_EXTERNAL_URL")
     display_url = external_url if external_url else f"{base_uri}:{port}"
 
-    try:
-        version = metadata.version("workspace-mcp")
-    except metadata.PackageNotFoundError:
-        version = "dev"
+    version = VERSION
+    logger.info(
+        "workspace-mcp starting: version=%s python=%s platform=%s",
+        VERSION,
+        sys.version.split()[0],
+        platform.system(),
+    )
 
     mode = "single-user" if args.single_user else "multi-user"
     pyver = sys.version.split()[0]
