@@ -304,6 +304,19 @@ uv run pytest          # test
 
 Single-file service modules live in `g<service>/`, tools are registered with `@server.tool` decorators, and tiers are defined in `core/tool_tiers.yaml`. PRs welcome.
 
+## This fork — current state
+
+State as of 2026-12-15: this is GregB1536's fork of taylorwilsdon/google_workspace_mcp, based on upstream v2.1.0 (2026-10-09) and 9 commits ahead of it.
+Fork-local changes still carried on top of upstream:
+
+- Credential health check: `python -m auth.health` / `--health`; a broken client secrets file no longer hides missing env vars.
+- `-V/--version`, and the version, Python and platform logged at startup.
+- Word text extraction fixes in `extract_office_xml_text` (one rule per line, only real Office files treated as damaged).
+- Comments emit real newlines, not the literal two characters `\n`.
+- `docs/ENVIRONMENT.md` lists every environment variable the server reads.
+
+Open: none in this repo. Open work for it is tracked in the ecosystem roadmap (`~/ha-config/AI_ROADMAP.md`), never in a per-repo roadmap file. Re-check this section when pulling from upstream.
+
 ## Folder map
 
 Folder map — one row per top-level folder. A new folder gets a row here in the same commit; the "What does not" column says where the wrong kind of file goes instead.
