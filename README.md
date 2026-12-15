@@ -304,6 +304,33 @@ uv run pytest          # test
 
 Single-file service modules live in `g<service>/`, tools are registered with `@server.tool` decorators, and tiers are defined in `core/tool_tiers.yaml`. PRs welcome.
 
+## Folder map
+
+Folder map — one row per top-level folder. A new folder gets a row here in the same commit; the "What does not" column says where the wrong kind of file goes instead.
+
+| Folder | What belongs there | What does not |
+| --- | --- | --- |
+| `.claude-plugin/` | Claude plugin and marketplace manifests. | Server code, which goes in core/ or the service folders. |
+| `.github/` | Funding file, issue templates and dependabot config. | Source code, which goes in core/ or the service folders, and docs, which go in docs/. |
+| `auth/` | Authentication: OAuth credential store, client secrets handling and middleware. | Per-service tool code, which goes in the g-prefixed service folders. |
+| `core/` | Shared server plumbing: middleware, attachment storage, API enablement and utilities. | Service-specific tools, which go in the g-prefixed service folders. |
+| `docs/` | Environment variable reference documentation. | Helm chart docs, which stay in helm-chart/. |
+| `gappsscript/` | Google Apps Script tools with their own README and testing notes. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gcalendar/` | Google Calendar tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gchat/` | Google Chat tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gcontacts/` | Google Contacts tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gdocs/` | Google Docs tools, anchors, links and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gdrive/` | Google Drive tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gforms/` | Google Forms tools. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gmail/` | Gmail tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gsearch/` | Google custom search tools. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gsheets/` | Google Sheets tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gslides/` | Google Slides tools and helpers. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `gtasks/` | Google Tasks tools. | Tools for any other Google service, which go in that service's own g-prefixed folder; shared helpers go in core/ and auth code in auth/. |
+| `helm-chart/` | Kubernetes Helm chart for deploying the server. | Docker compose files, which stay at the root, and Python code, which goes in core/ or the service folders. |
+| `skills/` | Agent skill definitions with example tool-call json files. | Server tool code, which goes in the service folders. |
+| `tests/` | The pytest suite mirroring the service folders. | Production code, which goes in core/ or the service folders. |
+
 ## License
 
 MIT - see [`LICENSE`](LICENSE). The license is 21 lines and says what it means.
