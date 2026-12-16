@@ -304,6 +304,24 @@ uv run pytest          # test
 
 Single-file service modules live in `g<service>/`, tools are registered with `@server.tool` decorators, and tiers are defined in `core/tool_tiers.yaml`. PRs welcome.
 
+## Local development
+
+Prerequisites: Git and [uv](https://docs.astral.sh/uv/). `.python-version` selects Python 3.11. The test run needs no Google OAuth variables.
+
+Install, from the repo root:
+
+```bash
+uv sync --group dev --frozen
+```
+
+Test:
+
+```bash
+uv run --frozen pytest
+```
+
+Troubleshooting: if `uv.lock` shows as modified after a `uv sync` or `uv run` without `--frozen` (seen with uv 0.11.19, which rewrote over a thousand lines), and you made no lockfile edits of your own, undo it with `git restore uv.lock` and keep `--frozen` on both commands.
+
 ## This fork — current state
 
 State as of 2026-12-15: this is GregB1536's fork of taylorwilsdon/google_workspace_mcp, based on upstream v2.1.0 (2026-10-09) and 9 commits ahead of it.
