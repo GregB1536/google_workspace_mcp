@@ -297,9 +297,9 @@ A few things worth internalizing before you connect an LLM to your email:
 ## Development
 
 ```bash
-uv sync --group dev    # install deps
-uv run ruff check .    # lint
-uv run pytest          # test
+uv sync --group dev --frozen    # install deps
+uv run --frozen ruff check .    # lint
+uv run --frozen pytest          # test
 ```
 
 Single-file service modules live in `g<service>/`, tools are registered with `@server.tool` decorators, and tiers are defined in `core/tool_tiers.yaml`. PRs welcome.
