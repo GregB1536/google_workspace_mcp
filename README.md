@@ -320,7 +320,31 @@ Test:
 uv run --frozen pytest
 ```
 
-Troubleshooting: if `uv.lock` shows as modified after a `uv sync` or `uv run` without `--frozen` (seen with uv 0.11.19, which rewrote over a thousand lines), and you made no lockfile edits of your own, undo it with `git restore uv.lock` and keep `--frozen` on both commands.
+## Troubleshooting
+
+Start with these two checks from the repo root, after the `uv sync` above. Neither one starts the server, opens a browser or calls Google.
+
+```bash
+# Imports: Python version and startup dependencies are usable (prints "workspace-mcp <version>")
+uv run --offline --frozen python main.py --version
+
+# Credentials: prints OK, or ERROR naming the missing env var or file (exit code 1)
+uv run --offline --frozen python main.py --health
+```
+
+`--health` reads `.env` in the repo root and prints variable names and file paths, never their values. It checks that credentials are present, not that Google accepts them. A `FutureWarning` from `google.api_core` about Python 3.11 is not a failure.
+
+| Failure (message you see) | Fix |
+| --- | --- |
+| `Missing OAuth client credentials: env var(s) ... not set, and client secrets file ... does not exist` | Set both `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`, or point `GOOGLE_CLIENT_SECRET_PATH` at the client secrets JSON (default: `client_secret.json` in the repo root). See [Quick Start](#quick-start). |
+| `client secrets file ... is unreadable or not valid JSON`, or `... has no 'web' or 'installed' section` | Download the OAuth client JSON from Google Cloud Console again, or set the two env vars, which take precedence over the file. |
+| Startup traceback ending `ValueError: Failed to load client secrets file ...` (OAuth 2.1 with an explicit `GOOGLE_CLIENT_SECRET_PATH`; `--health` stops here too) | Same fix as the row above: a valid file, or both env vars. |
+| `streamable-http transport with MCP_ENABLE_OAUTH21=true requires GOOGLE_OAUTH_CLIENT_ID` | Set `GOOGLE_OAUTH_CLIENT_ID` (and normally the secret), or a valid client secrets file. |
+| Wrong Python: `The requested interpreter resolved to Python 3.9.x, which is incompatible with the project's Python requirement: >=3.10` | `uv sync --group dev --frozen --python 3.11` (the version in `.python-version`). |
+| Missing dependency: `ModuleNotFoundError: No module named 'dotenv'` (or another package) | You ran a Python without the project's packages, such as a bare `python3 main.py`. Run `uv sync --group dev --frozen`, then start with `uv run --frozen python main.py`. |
+| HTTP transport: `Port 8000 is already in use. Cannot start HTTP server` | Find the holder with `lsof -nP -iTCP:8000 -sTCP:LISTEN`, then stop it or pick another port with `WORKSPACE_MCP_PORT=8010`. `PORT`, if set, overrides it. Update the client URL and `GOOGLE_OAUTH_REDIRECT_URI` to match. |
+| stdio transport: `No available port in range [8000, 8001, 8002, 8003, 8004]; all in use` | Set `WORKSPACE_MCP_PORT` to a free port, or raise `WORKSPACE_MCP_PORT_FALLBACK_COUNT`. |
+| `uv.lock` shows as modified after `uv sync` or `uv run` without `--frozen` (seen with uv 0.11.19, which rewrote over a thousand lines) | If you made no lockfile edits of your own, `git restore uv.lock`, and keep `--frozen` on both commands. |
 
 ## This fork — current state
 
