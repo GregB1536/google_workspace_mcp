@@ -320,6 +320,16 @@ Test:
 uv run --frozen pytest
 ```
 
+## Local verification
+
+To check that the server and every service module import, with no Google credentials, run this from the repo root after the `uv sync` above:
+
+```bash
+uv run --offline --frozen pytest tests/test_import_smoke.py
+```
+
+It imports in a fresh interpreter with a clean environment, ignores `.env` and `client_secret.json`, and fails if an import tries to use the network. It does not check that the server starts or that Google accepts your credentials.
+
 ## Troubleshooting
 
 Start with these two checks from the repo root, after the `uv sync` above. Neither one starts the server, opens a browser or calls Google.
