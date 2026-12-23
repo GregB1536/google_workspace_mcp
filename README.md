@@ -179,6 +179,8 @@ Each page lists every tool with its tier, parameters, required scopes, and examp
 
 You'll need an OAuth client from [Google Cloud Console](https://console.cloud.google.com/) in a project with the Google APIs enabled for the services you plan to use. The docs have [one-click enable links for every API](https://workspacemcp.com/docs?utm_source=github.com&utm_medium=referral&utm_campaign=readme&utm_content=quickstart-enable-apis#authentication) plus a single `gcloud services enable` command that covers them all, and the [quick start guide](https://workspacemcp.com/quick-start?utm_source=github.com&utm_medium=referral&utm_campaign=readme&utm_content=quickstart-inline) walks through the whole setup in about five minutes.
 
+> **This fork:** the `uvx workspace-mcp` commands below run the upstream PyPI package; to run this fork's own code, use `uv run --frozen python main.py` from the checkout (same flags).
+
 <table>
 <tr>
 <td valign="top" width="50%">
